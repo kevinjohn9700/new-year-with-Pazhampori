@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Happy New Year, my people</title>
+<meta name="claude:search" content="A New Year 2027 greeting page for a group of friends. Visitors tap a friend to read a message, play music and watch fireworks on a night-sky background.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--sky:#1b1650;--deep:#0f0c33;--gold:#ffc857;--rose:#ff7a93;--mint:#7ee8c7;--moon:#f6f3ff}
+*{box-sizing:border-box;margin:0}
+body{font-family:Nunito,system-ui,sans-serif;background:linear-gradient(var(--deep),var(--sky) 60%,#3d2466);color:var(--moon);min-height:100vh;text-align:center;line-height:1.7}
+canvas{position:fixed;inset:0;pointer-events:none}
+main{position:relative;max-width:900px;margin:auto;padding:24px}
+header{min-height:85vh;display:grid;place-content:center;gap:16px}
+h1,h2,h3{font-family:'Baloo 2',cursive;line-height:1.15}
+h1{font-size:clamp(3rem,11vw,6.5rem);color:var(--gold)}
+h2{font-size:2rem;margin:48px 0 16px}
+button{font:700 1rem Nunito,sans-serif;background:var(--gold);color:var(--deep);border:0;border-radius:99px;padding:12px 24px;cursor:pointer;justify-self:center}
+button:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+#friends{display:flex;flex-wrap:wrap;gap:28px;justify-content:center}
+.star{background:none;color:var(--moon);padding:8px;width:140px;animation:float 5s ease-in-out infinite}
+.star:nth-child(even){animation-delay:-2.5s}
+.pic{width:110px;height:110px;border-radius:50%;margin:0 auto 8px;background:var(--rose) center/cover;display:grid;place-items:center;font:800 2.5rem 'Baloo 2';border:4px solid var(--gold);box-shadow:0 0 30px #ffc85788}
+@keyframes float{50%{transform:translateY(-12px)}}
+dialog{margin:auto;max-width:min(440px,90vw);border:0;border-radius:24px;padding:28px;background:var(--moon);color:var(--deep);text-align:center}
+dialog::backdrop{background:#0f0c33cc}
+dialog .pic{width:180px;height:180px}
+dialog p{margin:12px 0 20px}
+.letter{max-width:60ch;margin:auto}
+footer{padding:60px 0;color:var(--mint)}
+@media(prefers-reduced-motion:reduce){.star{animation:none}canvas{display:none}}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<main>
+<header>
+  <h1>Happy New Year 2027</h1>
+  <p>For the group chat that became my family.</p>
+  <button id="play">Play music and fireworks</button>
+</header>
+
+<section class="letter">
+  <h2>One whole year of us</h2>
+  <p>A year ago you were names on a screen. Then came the late-night chats, the silly jokes, the bad days you made lighter and the good days you made louder. Somewhere in there, you became home. Thank you for staying.</p>
+</section>
+
+<h2>Tap your face</h2>
+<div id="friends"></div>
+
+<footer><h2>Same chat, new year</h2><p>Love you all, always.</p></footer>
+</main>
+<dialog id="card"></dialog>
+
+<script>
+// ===== EDIT YOUR FRIENDS HERE =====
+const friends = [
+  {name:"Appu", photo:"appu.jpg", msg:"Here is to you, Appu. May 2027 give you as many smiles as you gave this chat."},
+  {name:"Unni", photo:"unni.jpg", msg:"Unni, thank you for being part of my year. I hope the new one is kind to you."},
+  {name:"Wizuuu", photo:"wizuuu.jpg", msg:"Wizuuu, may your 2027 be as one of a kind as your name."},
+  {name:"Fiona", photo:"fiona.jpg", msg:"Fiona, wishing you a year full of good news, big laughs and calm days."},
+  {name:"Angelo", photo:"angelo.jpg", msg:"Angelo, this year was better with you in it. Let's make the next one even better."},
+  {name:"Henzi", photo:"henzi.jpg", msg:"Henzi, I hope every plan you make for 2027 works out."},
+  {name:"Richard", photo:"richard.jpg", msg:"Richard, thanks for the company all year. Wishing you health and happiness."},
+  {name:"Russel", photo:"russel.jpg", msg:"Russel, may this year bring you something worth celebrating every month."},
+  {name:"Ambi", photo:"ambi.jpg", msg:"Ambi, wishing you a 2027 full of good food, good sleep and good people."},
+  {name:"Richa", photo:"richa.jpg", msg:"Richa, stay happy and keep shining. I am glad we have you."},
+  {name:"Edwin", photo:"edwin.jpg", msg:"Edwin, here is to new wins, new stories and the same old us."},
+  {name:"Alind", photo:"alind.jpg", msg:"Alind, I wish you courage for big things and time for small joys."},
+  {name:"Thumbi", photo:"thumbi.jpg", msg:"Thumbi, may your new year be light, bright and full of colour."},
+  {name:"Mariyachi", photo:"mariyachi.jpg", msg:"Mariyachi, thank you for making the chat feel like home."},
+  {name:"Mariya", photo:"mariya.jpg", msg:"Mariya, wishing you peace, joy and every good thing in 2027."},
+  {name:"Levi", photo:"levi.jpg", msg:"Levi, keep being you. I hope this year treats you really well."},
+  {name:"Anitta", photo:"anitta.jpg", msg:"Anitta, may your days be sweet and your dreams come closer."},
+  {name:"Basil", photo:"basil.jpg", msg:"Basil, here is to another year of laughing at things we should not."},
+  {name:"Sachuttan", photo:"sachuttan.jpg", msg:"Sachuttan, wishing you a year as warm as the friendship you gave."},
+  {name:"Tuttumani", photo:"kevin.jpg", msg:"Tuttumani, happy new year. May 2027 give you plenty to smile about."},
+  {name:"Nevin", photo:"nevin.jpg", msg:"Nevin, happy new year. I am really glad our paths crossed."}
+];
+
+const box = document.getElementById('friends'), card = document.getElementById('card');
+function face(f){
+  const d = document.createElement('div');
+  d.className = 'pic'; d.textContent = f.name[0];
+  const img = new Image();               // shows the first letter if there is no photo
+  img.onload = () => { d.textContent = ''; d.style.backgroundImage = `url("${f.photo}")`; };
+  img.src = f.photo;
+  return d;
+}
+friends.forEach(f => {
+  const b = document.createElement('button');
+  b.className = 'star'; b.append(face(f), f.name);
+  b.onclick = () => {
+    card.innerHTML = '<h3></h3><p></p><button>Close</button>';
+    card.querySelector('h3').textContent = 'Dear ' + f.name;
+    card.querySelector('p').textContent = f.msg;
+    card.querySelector('button').onclick = () => card.close();
+    card.prepend(face(f)); card.showModal();
+    burst(innerWidth/2, innerHeight/4);
+  };
+  box.append(b);
+});
+
+// ===== FIREWORKS =====
+const c = document.getElementById('sky'), x = c.getContext('2d');
+let bits = [];
+function size(){ c.width = innerWidth; c.height = innerHeight; }
+size(); addEventListener('resize', size);
+function burst(px = Math.random()*c.width, py = Math.random()*c.height*.6){
+  const col = ['#ffc857','#ff7a93','#7ee8c7','#f6f3ff'][Math.random()*4|0];
+  for(let i=0;i<60;i++){
+    const a = Math.random()*6.28, s = Math.random()*4+1;
+    bits.push({x:px,y:py,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:80,col});
+  }
+}
+(function draw(){
+  x.clearRect(0,0,c.width,c.height);
+  bits = bits.filter(p => p.life-- > 0);
+  bits.forEach(p => {
+    p.x += p.vx; p.y += p.vy; p.vy += .04;
+    x.globalAlpha = p.life/80; x.fillStyle = p.col; x.fillRect(p.x,p.y,3,3);
+  });
+  requestAnimationFrame(draw);
+})();
+setInterval(() => { if(!document.hidden) burst(); }, 1800);
+
+// ===== MUSIC: uses song.mp3 if you add one, else a built-in tune =====
+const song = new Audio('song.mp3'); song.loop = true;
+let ctx, timer, playing = false, n = 0;
+const tune = [523,659,784,659,880,784,659,587,523,587,659,784,659,587,523,0];
+function tone(){
+  const f = tune[n++ % tune.length]; if(!f) return;
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = 'triangle'; o.frequency.value = f;
+  g.gain.setValueAtTime(.15, ctx.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .6);
+  o.connect(g).connect(ctx.destination); o.start(); o.stop(ctx.currentTime + .6);
+}
+const btn = document.getElementById('play');
+btn.onclick = () => {
+  playing = !playing;
+  btn.textContent = playing ? 'Pause music' : 'Play music and fireworks';
+  if(!playing){ song.pause(); clearInterval(timer); return; }
+  for(let i=0;i<4;i++) setTimeout(burst, i*250);
+  ctx = ctx || new AudioContext(); ctx.resume();
+  song.play().catch(() => { if(playing){ clearInterval(timer); timer = setInterval(tone, 350); } });
+};
+</script>
+</body>
+</html>
